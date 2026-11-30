@@ -1,20 +1,10 @@
 import 'package:flutter/material.dart';
-import '../models/exercise_model.dart';
 
 class PushUpScreen extends StatelessWidget {
   const PushUpScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final ExerciseModel? args =
-    ModalRoute.of(context)?.settings.arguments as ExerciseModel?;
-
-    final String namaGerakan = args?.nama ?? 'Push Up';
-    final String kategori = args?.kategori ?? 'STRENGTH';
-    final String levelKesulitan = args?.level ?? 'Menengah';
-    final List<String> daftarOtot =
-        args?.ototDilatih ?? ['Dada', 'Bahu', 'Trisep'];
-
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -55,9 +45,9 @@ class PushUpScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              namaGerakan,
-              style: const TextStyle(
+            const Text(
+              'Push Up',
+              style: TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.bold,
                 color: Color(0xFF1E293B),
@@ -66,7 +56,7 @@ class PushUpScreen extends StatelessWidget {
             const SizedBox(height: 8),
             Row(
               children: [
-                _buatBadge(kategori, const Color(0xFF00B862)),
+                _buatBadge('STRENGTH', const Color(0xFF00B862)),
                 const SizedBox(width: 8),
                 _buatBadge('BODYWEIGHT', const Color(0xFFFF6D00)),
               ],
@@ -93,8 +83,8 @@ class PushUpScreen extends StatelessWidget {
                 GestureDetector(
                   onTap: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Memutar panduan video $namaGerakan...'),
+                      const SnackBar(
+                        content: Text('Memutar panduan video Push Up...'),
                       ),
                     );
                   },
@@ -124,19 +114,13 @@ class PushUpScreen extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Row(
-              children: List.generate(daftarOtot.length, (i) {
-                return Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                      right: i < daftarOtot.length - 1 ? 10 : 0,
-                    ),
-                    child: _buatKartuOtot(
-                      daftarOtot[i],
-                      i == 0 ? 'Primary' : 'Secondary',
-                    ),
-                  ),
-                );
-              }),
+              children: [
+                Expanded(child: _buatKartuOtot('Dada', 'Primary')),
+                const SizedBox(width: 10),
+                Expanded(child: _buatKartuOtot('Bahu', 'Secondary')),
+                const SizedBox(width: 10),
+                Expanded(child: _buatKartuOtot('Trisep', 'Secondary')),
+              ],
             ),
             const SizedBox(height: 24),
             const Text(
@@ -174,7 +158,7 @@ class PushUpScreen extends StatelessWidget {
             const SizedBox(height: 20),
             Row(
               children: [
-                Expanded(child: _buatKartuInfo('KESULITAN', levelKesulitan)),
+                Expanded(child: _buatKartuInfo('KESULITAN', 'Menengah')),
                 const SizedBox(width: 12),
                 Expanded(child: _buatKartuInfo('PERALATAN', 'Tanpa Alat')),
               ],

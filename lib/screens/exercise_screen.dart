@@ -12,16 +12,12 @@ class ExerciseScreen extends StatefulWidget {
 class _ExerciseScreenState extends State<ExerciseScreen> {
   final List<ExerciseModel> _exercises = daftarLatihan;
 
-  Future<void> _bukaHalamanDetail(ExerciseModel item) async {
-    final hasil = await Navigator.pushNamed(
-      context,
-      '/push_up',
-      arguments: item,
-    );
+  Future<void> _bukaHalamanPushUp() async {
+    final hasil = await Navigator.pushNamed(context, '/push_up');
 
     if (hasil == true && mounted) {
       setState(() {
-        item.progress = 1.0;
+        _exercises[0].progress = 1.0;
       });
     }
   }
@@ -150,7 +146,7 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
             ),
             const SizedBox(height: 12),
 
-            // Grid Kartu Latihan (2 kolom di HP, 3 kolom di layar lebar)
+            // Grid Kartu Latihan
             LayoutBuilder(
               builder: (context, constraints) {
                 int jumlahKolom = constraints.maxWidth < 600 ? 2 : 3;
@@ -168,7 +164,11 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
                     final item = _exercises[index];
                     return ExerciseCard(
                       item: item,
-                      onTap: () => _bukaHalamanDetail(item),
+                      onTap: () {
+                        if (item.nama == 'Push Up') {
+                          _bukaHalamanPushUp();
+                        }
+                      },
                     );
                   },
                 );

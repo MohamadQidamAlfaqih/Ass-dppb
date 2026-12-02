@@ -5,6 +5,14 @@ class PushUpScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Map<String, String> detailPushUp = {
+      'judul': 'Push Up',
+      'kategori': 'STRENGTH',
+      'tipe': 'BODYWEIGHT',
+      'kesulitan': 'Menengah',
+      'peralatan': 'Tanpa Alat',
+    };
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -45,9 +53,9 @@ class PushUpScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Push Up',
-              style: TextStyle(
+            Text(
+              detailPushUp['judul']!,
+              style: const TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.bold,
                 color: Color(0xFF1E293B),
@@ -56,12 +64,14 @@ class PushUpScreen extends StatelessWidget {
             const SizedBox(height: 8),
             Row(
               children: [
-                _buatBadge('STRENGTH', const Color(0xFF00B862)),
+                _buatBadge(detailPushUp['kategori']!, const Color(0xFF00B862)),
                 const SizedBox(width: 8),
-                _buatBadge('BODYWEIGHT', const Color(0xFFFF6D00)),
+                _buatBadge(detailPushUp['tipe']!, const Color(0xFFFF6D00)),
               ],
             ),
             const SizedBox(height: 16),
+
+            // Kotak Preview Video Push Up
             Stack(
               alignment: Alignment.center,
               children: [
@@ -83,8 +93,10 @@ class PushUpScreen extends StatelessWidget {
                 GestureDetector(
                   onTap: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Memutar panduan video Push Up...'),
+                      SnackBar(
+                        content: Text(
+                          'Memutar panduan video ${detailPushUp['judul']}...',
+                        ),
                       ),
                     );
                   },
@@ -104,6 +116,7 @@ class PushUpScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 20),
+
             const Text(
               'OTOT YANG DILATIH',
               style: TextStyle(
@@ -123,6 +136,7 @@ class PushUpScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 24),
+
             const Text(
               'INSTRUKSI LANGKAH-DEMI-LANGKAH',
               style: TextStyle(
@@ -156,14 +170,26 @@ class PushUpScreen extends StatelessWidget {
               warnaLatar: const Color(0xFFE3F2FD),
             ),
             const SizedBox(height: 20),
+
             Row(
               children: [
-                Expanded(child: _buatKartuInfo('KESULITAN', 'Menengah')),
+                Expanded(
+                  child: _buatKartuInfo(
+                    'KESULITAN',
+                    detailPushUp['kesulitan']!,
+                  ),
+                ),
                 const SizedBox(width: 12),
-                Expanded(child: _buatKartuInfo('PERALATAN', 'Tanpa Alat')),
+                Expanded(
+                  child: _buatKartuInfo(
+                    'PERALATAN',
+                    detailPushUp['peralatan']!,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 24),
+
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(

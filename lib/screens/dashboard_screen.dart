@@ -10,10 +10,112 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   bool _isWeekly = true;
 
+  Future<void> _konfirmasiKembaliKeLogin() async {
+    final bool? keluar = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Konfirmasi Keluar'),
+        content: const Text('Apakah kamu yakin ingin kembali ke halaman login?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF166534),
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Ya, Keluar'),
+          ),
+        ],
+      ),
+    );
+
+    if (keluar == true && mounted) {
+      Navigator.pushReplacementNamed(context, '/login');
+    }
+  }
+
+  Widget _kartuStat(String judul, String angka, String ket, Color bg, Color fg, IconData ikon) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(judul, style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: fg)),
+              Text(angka, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: fg)),
+              Text(ket, style: TextStyle(fontSize: 11, color: fg)),
+            ],
+          ),
+          CircleAvatar(backgroundColor: Colors.white, child: Icon(ikon, color: fg)),
+        ],
+      ),
+    );
+  }
+
+  Widget _itemLog(IconData ikon, Color warna, Color bg, String judul, String sub, String kanan) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
+            child: Icon(ikon, color: warna, size: 20),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(judul, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                Text(sub, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+              ],
+            ),
+          ),
+          Text(kanan, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: warna)),
+        ],
+      ),
+    );
+  }
+
+  Widget _tabPeriode(String label, bool aktif, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+        decoration: BoxDecoration(
+          color: aktif ? const Color(0xFF16A34A) : Colors.grey.shade200,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(fontSize: 11, color: aktif ? Colors.white : Colors.black),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final String namaUser =
         (ModalRoute.of(context)?.settings.arguments as String?) ?? 'User';
+    final List<double> nilaiGrafik =
+    _isWeekly ? [40, 60, 80, 50, 65, 30, 45] : [60, 75, 65, 85, 55, 70, 60];
+    const List<String> hari = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
@@ -23,17 +125,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
         centerTitle: true,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Color(0xFF166534)),
-          onPressed: () {
-            Navigator.pushReplacementNamed(context, '/login');
-          },
+          onPressed: _konfirmasiKembaliKeLogin,
         ),
         title: const Text(
           'HIDUP SEHAT',
-          style: TextStyle(
-            color: Color(0xFF166534),
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
-          ),
+          style: TextStyle(color: Color(0xFF166534), fontWeight: FontWeight.bold, fontSize: 16),
         ),
         actions: const [
           Padding(
@@ -53,21 +149,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
           children: [
             Text(
               'Halo, $namaUser!',
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF16A34A),
-              ),
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF16A34A)),
             ),
             const SizedBox(height: 4),
             const Text(
               'Your Daily\nWellness Journey\nStarts Here!',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF1E293B),
-                height: 1.2,
-              ),
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF1E293B), height: 1.2),
             ),
             const SizedBox(height: 8),
             const Text(
@@ -78,21 +165,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: () {
-                  Navigator.pushNamed(context, '/exercise');
-                },
+                onPressed: () => Navigator.pushNamed(context, '/exercise'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF16A34A),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),
-                child: const Text(
-                  'Start New Activity',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
+                child: const Text('Start New Activity', style: TextStyle(fontWeight: FontWeight.bold)),
               ),
             ),
             const SizedBox(height: 16),
@@ -103,64 +183,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 prefixIcon: const Icon(Icons.search, size: 18),
                 filled: true,
                 fillColor: const Color(0xFFE2E8F0),
-                contentPadding: const EdgeInsets.symmetric(vertical: 0),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(20),
-                  borderSide: BorderSide.none,
-                ),
+                contentPadding: EdgeInsets.zero,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
               ),
             ),
             const SizedBox(height: 20),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Daily Progress',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
+                const Text('Daily Progress', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 GestureDetector(
-                  onTap: () {
-                    Navigator.pushNamed(context, '/exercise');
-                  },
+                  onTap: () => Navigator.pushNamed(context, '/exercise'),
                   child: const Text(
                     'View Details',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Color(0xFF16A34A),
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 12, color: Color(0xFF16A34A), fontWeight: FontWeight.w600),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 12),
-            _buatKartuProgress(
-              judul: 'STEPS',
-              angka: '8,452',
-              keterangan: '+12% vs yesterday',
-              warnaLatar: const Color(0xFFFFEDD5),
-              warnaTeks: const Color(0xFFEA580C),
-              ikon: Icons.directions_walk,
-            ),
+            _kartuStat('STEPS', '8,452', '+12% vs yesterday', const Color(0xFFFFEDD5), const Color(0xFFEA580C), Icons.directions_walk),
+            _kartuStat('CALORIES', '2,340', 'Goal: 2,500 kcal', const Color(0xFFFEE2E2), const Color(0xFFDC2626), Icons.local_fire_department),
+            _kartuStat('MINUTES', '48 min', 'Daily Goal Reached!', const Color(0xFFDBEAFE), const Color(0xFF2563EB), Icons.timer),
             const SizedBox(height: 10),
-            _buatKartuProgress(
-              judul: 'CALORIES',
-              angka: '2,340',
-              keterangan: 'Goal: 2,500 kcal',
-              warnaLatar: const Color(0xFFFEE2E2),
-              warnaTeks: const Color(0xFFDC2626),
-              ikon: Icons.local_fire_department,
-            ),
-            const SizedBox(height: 10),
-            _buatKartuProgress(
-              judul: 'MINUTES',
-              angka: '48 min',
-              keterangan: 'Daily Goal Reached!',
-              warnaLatar: const Color(0xFFDBEAFE),
-              warnaTeks: const Color(0xFF2563EB),
-              ikon: Icons.timer,
-            ),
-            const SizedBox(height: 20),
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -173,62 +218,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Activity\nTrend',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                      const Text('Activity\nTrend', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
                       Row(
                         children: [
-                          GestureDetector(
-                            onTap: () => setState(() => _isWeekly = true),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: _isWeekly
-                                    ? const Color(0xFF16A34A)
-                                    : Colors.grey.shade200,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                'Weekly',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color:
-                                  _isWeekly ? Colors.white : Colors.black,
-                                ),
-                              ),
-                            ),
-                          ),
+                          _tabPeriode('Weekly', _isWeekly, () => setState(() => _isWeekly = true)),
                           const SizedBox(width: 6),
-                          GestureDetector(
-                            onTap: () => setState(() => _isWeekly = false),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: !_isWeekly
-                                    ? const Color(0xFF16A34A)
-                                    : Colors.grey.shade200,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                'Monthly',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color:
-                                  !_isWeekly ? Colors.white : Colors.black,
-                                ),
-                              ),
-                            ),
-                          ),
+                          _tabPeriode('Monthly', !_isWeekly, () => setState(() => _isWeekly = false)),
                         ],
                       ),
                     ],
@@ -237,258 +232,57 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      _buatBatangGrafik('MON', _isWeekly ? 40 : 60),
-                      _buatBatangGrafik('TUE', _isWeekly ? 60 : 75),
-                      _buatBatangGrafik('WED', _isWeekly ? 80 : 65),
-                      _buatBatangGrafik('THU', _isWeekly ? 50 : 85),
-                      _buatBatangGrafik('FRI', _isWeekly ? 65 : 55),
-                      _buatBatangGrafik('SAT', _isWeekly ? 30 : 70),
-                      _buatBatangGrafik('SUN', _isWeekly ? 45 : 60),
-                    ],
+                    children: List.generate(7, (i) {
+                      return Column(
+                        children: [
+                          Container(
+                            width: 24,
+                            height: nilaiGrafik[i],
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF22C55E),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(hari[i], style: const TextStyle(fontSize: 9, color: Colors.grey)),
+                        ],
+                      );
+                    }),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 20),
-            const Text(
-              'Recent Logs',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
+            const Text('Recent Logs', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 10),
-            _buatItemLog(
-              ikon: Icons.directions_run,
-              warnaIkon: const Color(0xFF16A34A),
-              warnaLatar: const Color(0xFFDCFCE7),
-              judul: 'Evening Run',
-              subjudul: '4.2 km • 32 mins',
-              kananAtas: '+320',
-              kananBawah: 'kcal',
-            ),
-            const SizedBox(height: 8),
-            _buatItemLog(
-              ikon: Icons.bedtime,
-              warnaIkon: const Color(0xFF7C3AED),
-              warnaLatar: const Color(0xFFEDE9FE),
-              judul: 'Deep Sleep',
-              subjudul: '7h 20m • Good',
-              kananAtas: '88%',
-              kananBawah: 'score',
-            ),
-            const SizedBox(height: 8),
-            _buatItemLog(
-              ikon: Icons.water_drop,
-              warnaIkon: const Color(0xFF0284C7),
-              warnaLatar: const Color(0xFFE0F2FE),
-              judul: 'Hydration Target',
-              subjudul: '1.8L / 2.5L daily',
-              kananAtas: '72%',
-              kananBawah: 'goal',
-            ),
+            _itemLog(Icons.directions_run, const Color(0xFF16A34A), const Color(0xFFDCFCE7), 'Evening Run', '4.2 km • 32 mins', '+320 kcal'),
+            _itemLog(Icons.bedtime, const Color(0xFF7C3AED), const Color(0xFFEDE9FE), 'Deep Sleep', '7h 20m • Good', '88% score'),
+            _itemLog(Icons.water_drop, const Color(0xFF0284C7), const Color(0xFFE0F2FE), 'Hydration Target', '1.8L / 2.5L daily', '72% goal'),
           ],
         ),
       ),
-      bottomNavigationBar: _buatBottomNav(),
-    );
-  }
-
-  Widget _buatKartuProgress({
-    required String judul,
-    required String angka,
-    required String keterangan,
-    required Color warnaLatar,
-    required Color warnaTeks,
-    required IconData ikon,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: warnaLatar,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                judul,
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  color: warnaTeks,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                angka,
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: warnaTeks,
-                ),
-              ),
-              Text(
-                keterangan,
-                style: TextStyle(fontSize: 11, color: warnaTeks),
-              ),
-            ],
-          ),
-          CircleAvatar(
-            backgroundColor: Colors.white,
-            child: Icon(ikon, color: warnaTeks),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buatBatangGrafik(String hari, double tinggi) {
-    return Column(
-      children: [
-        Container(
-          width: 24,
-          height: tinggi,
-          decoration: BoxDecoration(
-            color: const Color(0xFF22C55E),
-            borderRadius: BorderRadius.circular(6),
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(hari, style: const TextStyle(fontSize: 9, color: Colors.grey)),
-      ],
-    );
-  }
-
-  Widget _buatItemLog({
-    required IconData ikon,
-    required Color warnaIkon,
-    required Color warnaLatar,
-    required String judul,
-    required String subjudul,
-    required String kananAtas,
-    required String kananBawah,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: warnaLatar,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(ikon, color: warnaIkon, size: 20),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  judul,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
-                  ),
-                ),
-                Text(
-                  subjudul,
-                  style: const TextStyle(fontSize: 11, color: Colors.grey),
-                ),
-              ],
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                kananAtas,
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                  color: warnaIkon,
-                ),
-              ),
-              Text(
-                kananBawah,
-                style: const TextStyle(fontSize: 10, color: Colors.grey),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buatBottomNav() {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF7F8F5),
-        border: Border(top: BorderSide(color: Colors.grey.shade300)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _itemNav(Icons.grid_view_rounded, 'Dashboard', true, () {}),
-          _itemNav(Icons.fitness_center, 'Exercise', false, () {
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: 0,
+        type: BottomNavigationBarType.fixed,
+        selectedItemColor: const Color(0xFF15803D),
+        unselectedItemColor: Colors.grey.shade600,
+        selectedFontSize: 11,
+        unselectedFontSize: 11,
+        onTap: (i) {
+          if (i == 1) {
             Navigator.pushReplacementNamed(context, '/exercise');
-          }),
-          _itemNav(Icons.cloud_outlined, 'Weather', false, () {
+          } else if (i == 2 || i == 3) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Menu Weather')),
+              SnackBar(content: Text(i == 2 ? 'Menu Weather' : 'Menu Schedule')),
             );
-          }),
-          _itemNav(Icons.calendar_today_outlined, 'Schedule', false, () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Menu Schedule')),
-            );
-          }),
+          }
+        },
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.grid_view_rounded), label: 'Dashboard'),
+          BottomNavigationBarItem(icon: Icon(Icons.fitness_center), label: 'Exercise'),
+          BottomNavigationBarItem(icon: Icon(Icons.cloud_outlined), label: 'Weather'),
+          BottomNavigationBarItem(icon: Icon(Icons.calendar_today_outlined), label: 'Schedule'),
         ],
-      ),
-    );
-  }
-
-  Widget _itemNav(
-      IconData ikon,
-      String label,
-      bool aktif,
-      VoidCallback onTap,
-      ) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: aktif ? const Color(0xFFB7F0C0) : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              ikon,
-              size: 20,
-              color: aktif ? const Color(0xFF15803D) : Colors.grey.shade600,
-            ),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: aktif ? FontWeight.bold : FontWeight.normal,
-                color: aktif ? const Color(0xFF15803D) : Colors.grey.shade600,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

@@ -11,6 +11,16 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   bool _sembunyikanPassword = true;
+  bool _sedangProsesGoogle = false;
+
+  static const Color _bgWhite = Color(0xFFFFFFFF);
+  static const Color _softSurface = Color(0xFFF8FAFC);
+  static const Color _borderLight = Color(0xFFE2E8F0);
+  static const Color _gymGreen = Color(0xFF16A34A);
+  static const Color _gymGreenDark = Color(0xFF15803D);
+  static const Color _gymGreenSoft = Color(0xFFDCFCE7);
+  static const Color _textDark = Color(0xFF0F172A);
+  static const Color _textMuted = Color(0xFF64748B);
 
   @override
   void dispose() {
@@ -23,9 +33,10 @@ class _LoginScreenState extends State<LoginScreen> {
     if (_emailController.text.trim().isEmpty ||
         _passwordController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Email dan Password tidak boleh kosong!'),
-          backgroundColor: Colors.red,
+        SnackBar(
+          content: const Text('Email dan Password tidak boleh kosong!'),
+          backgroundColor: Colors.red.shade600,
+          behavior: SnackBarBehavior.floating,
         ),
       );
       return;
@@ -38,94 +49,244 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  Future<void> _prosesLoginGoogle() async {
+    if (_sedangProsesGoogle) return;
+
+    setState(() {
+      _sedangProsesGoogle = true;
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Menghubungkan dengan akun Google...'),
+        duration: Duration(milliseconds: 900),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+
+    await Future.delayed(const Duration(milliseconds: 900));
+
+    if (!mounted) return;
+
+    setState(() {
+      _sedangProsesGoogle = false;
+    });
+
+    Navigator.pushReplacementNamed(
+      context,
+      '/dashboard',
+      arguments: 'google_member@hidupsehat.app',
+    );
+  }
+
+  InputDecoration _dekorasiInput({
+    required String hint,
+    required IconData prefixIcon,
+    Widget? suffixIcon,
+  }) {
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: const TextStyle(fontSize: 13, color: _textMuted),
+      prefixIcon: Icon(prefixIcon, size: 20, color: _gymGreen),
+      suffixIcon: suffixIcon,
+      filled: true,
+      fillColor: _softSurface,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: _borderLight, width: 1.2),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: _gymGreen, width: 1.6),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: _bgWhite,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 30),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 20),
-              Container(
-                width: 85,
-                height: 85,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF0FDF4),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFF16A34A), width: 2),
-                ),
-                child: const Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.directions_run,
-                      size: 40,
-                      color: Color(0xFF16A34A),
+              // Header Brand: HIDUP SEHAT
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: _gymGreenSoft,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(
+                          Icons.fitness_center,
+                          size: 20,
+                          color: _gymGreenDark,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      const Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'HIDUP SEHAT',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 0.6,
+                              color: _textDark,
+                            ),
+                          ),
+                          Text(
+                            'GYM & WORKOUT TRACKER',
+                            style: TextStyle(
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.8,
+                              color: _gymGreen,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
                     ),
-                    Text(
-                      'HIDUP SEHAT',
+                    decoration: BoxDecoration(
+                      color: _softSurface,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: _borderLight),
+                    ),
+                    child: const Text(
+                      'MEMBER LOGIN',
                       style: TextStyle(
-                        fontSize: 8,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF15803D),
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.8,
+                        color: _textMuted,
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 24),
-              const Text(
-                'Login To Your Account',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF1E293B),
-                ),
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'Enter your credentials to access your dashboard.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: Colors.grey),
-              ),
+
               const SizedBox(height: 32),
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Email or Username',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+
+              // Center Emblem Card
+              Center(
+                child: Container(
+                  width: 96,
+                  height: 96,
+                  decoration: BoxDecoration(
+                    color: _gymGreenSoft.withValues(alpha: 0.55),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: _gymGreen, width: 1.8),
+                  ),
+                  child: const Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.directions_run,
+                        size: 38,
+                        color: _gymGreenDark,
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        'HIDUP SEHAT',
+                        style: TextStyle(
+                          fontSize: 8.5,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 0.8,
+                          color: _gymGreenDark,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
+
+              const SizedBox(height: 22),
+
+              // Title & Subtitle
+              const Text(
+                'Selamat Datang di HIDUP SEHAT',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 23,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.3,
+                  color: _textDark,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Masuk untuk mulai latihan, catat jadwal kegiatan, dan pantau asupan harianmu.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 13,
+                  height: 1.45,
+                  color: _textMuted,
+                ),
+              ),
+
+              const SizedBox(height: 28),
+
+              // Email or Username Field
+              const Text(
+                'Email or Username',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: _textDark,
+                ),
+              ),
+              const SizedBox(height: 8),
               TextField(
                 controller: _emailController,
-                decoration: const InputDecoration(
-                  hintText: 'Masukkan email atau username',
-                  hintStyle: TextStyle(fontSize: 13, color: Colors.grey),
+                style: const TextStyle(color: _textDark, fontSize: 14),
+                decoration: _dekorasiInput(
+                  hint: 'Masukkan email atau username',
+                  prefixIcon: Icons.person_outline,
                 ),
               ),
-              const SizedBox(height: 20),
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Password',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+
+              const SizedBox(height: 18),
+
+              // Password Field
+              const Text(
+                'Password',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: _textDark,
                 ),
               ),
+              const SizedBox(height: 8),
               TextField(
                 controller: _passwordController,
                 obscureText: _sembunyikanPassword,
-                decoration: InputDecoration(
-                  hintText: 'Masukkan password',
-                  hintStyle: const TextStyle(fontSize: 13, color: Colors.grey),
+                style: const TextStyle(color: _textDark, fontSize: 14),
+                decoration: _dekorasiInput(
+                  hint: 'Masukkan password',
+                  prefixIcon: Icons.lock_outline,
                   suffixIcon: IconButton(
                     icon: Icon(
                       _sembunyikanPassword
-                          ? Icons.visibility_off
-                          : Icons.visibility,
-                      size: 18,
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      size: 20,
+                      color: _textMuted,
                     ),
                     onPressed: () {
                       setState(() {
@@ -135,79 +296,164 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
+
+              const SizedBox(height: 8),
+
+              // Forgot Password
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Fitur lupa password')),
+                      const SnackBar(
+                        content: Text('Fitur lupa password'),
+                        behavior: SnackBarBehavior.floating,
+                      ),
                     );
                   },
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 4,
+                    ),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
                   child: const Text(
                     'Forgot Password?',
-                    style: TextStyle(fontSize: 11, color: Color(0xFF16A34A)),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: _gymGreenDark,
+                    ),
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+
+              const SizedBox(height: 18),
+
+              // Login Button
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: _prosesLogin,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF16A34A),
+                    backgroundColor: _gymGreen,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    elevation: 0,
+                    padding: const EdgeInsets.symmetric(vertical: 15),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  child: const Text(
-                    'LOGIN',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'MULAI LATIHAN',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                      SizedBox(width: 8),
+                      Icon(Icons.arrow_forward, size: 18),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
+
+              const SizedBox(height: 22),
+
+              // Divider OR
               const Row(
                 children: [
-                  Expanded(child: Divider()),
+                  Expanded(child: Divider(color: _borderLight)),
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 12),
                     child: Text(
                       'OR',
-                      style: TextStyle(fontSize: 11, color: Colors.grey),
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: _textMuted,
+                      ),
                     ),
                   ),
-                  Expanded(child: Divider()),
+                  Expanded(child: Divider(color: _borderLight)),
                 ],
               ),
-              const SizedBox(height: 18),
+
+              const SizedBox(height: 16),
+
+              // Tombol Join / Masuk Lewat Google
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: _prosesLoginGoogle,
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: _softSurface,
+                    foregroundColor: _textDark,
+                    side: const BorderSide(color: _borderLight, width: 1.3),
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: _sedangProsesGoogle
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.2,
+                            color: _gymGreenDark,
+                          ),
+                        )
+                      : const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              'G',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w900,
+                                color: Color(0xFFEA4335),
+                              ),
+                            ),
+                            SizedBox(width: 10),
+                            Text(
+                              'Continue with Google',
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                                color: _textDark,
+                              ),
+                            ),
+                          ],
+                        ),
+                ),
+              ),
+
+              const SizedBox(height: 22),
+
+              // Footer Sign Up
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  _buatLingkaranSosmed('G'),
-                  const SizedBox(width: 16),
-                  _buatLingkaranSosmed('f'),
-                  const SizedBox(width: 16),
-                  _buatLingkaranSosmed('A'),
-                ],
-              ),
-              const SizedBox(height: 28),
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
+                  const Text(
                     "Don't have an account? ",
-                    style: TextStyle(fontSize: 12, color: Colors.grey),
+                    style: TextStyle(fontSize: 12, color: _textMuted),
                   ),
-                  Text(
-                    'Sign up',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF16A34A),
+                  GestureDetector(
+                    onTap: _prosesLoginGoogle,
+                    child: const Text(
+                      'Join with Google',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: _gymGreenDark,
+                      ),
                     ),
                   ),
                 ],
@@ -215,22 +461,6 @@ class _LoginScreenState extends State<LoginScreen> {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buatLingkaranSosmed(String huruf) {
-    return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: Colors.grey.shade300),
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        huruf,
-        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
       ),
     );
   }
